@@ -98,7 +98,7 @@ Features
 - **no** additional 3rd party dependencies are needed
 - **no** rtti required; contains a faster and across shared libraries working replacement
 - **no** exceptions (this feature come with cost and is also regularly disabled on consoles)
-- **no** external compiler or tool needed, only standard ISO C++11
+- **no** external compiler or tool needed; the code requires ISO C++20 and uses C++23 when supported
 
 Portability
 -----------

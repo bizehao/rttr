@@ -4870,7 +4870,7 @@ namespace Clara {
         class OptBuilder : public ArgBuilder {
         public:
             OptBuilder( Arg* arg ) : ArgBuilder( arg ) {}
-            OptBuilder( OptBuilder& other ) : ArgBuilder( other ) {}
+            OptBuilder( OptBuilder const& other ) : ArgBuilder( other ) {}
 
             OptBuilder& operator[]( std::string const& optName ) {
                 addOptName( *ArgBuilder::m_arg, optName );
@@ -8506,7 +8506,7 @@ namespace Catch {
 #pragma warning(disable:4996) // std::uncaught_exception is deprecated in C++17
 #endif
     ScopedMessage::~ScopedMessage() {
-        if ( !std::uncaught_exception() ){
+        if ( std::uncaught_exceptions() == 0 ){
             getResultCapture().popScopedMessage(m_info);
         }
     }
@@ -8832,7 +8832,7 @@ namespace Catch {
     Section::~Section() {
         if( m_sectionIncluded ) {
             SectionEndInfo endInfo( m_info, m_assertions, m_timer.getElapsedSeconds() );
-            if( std::uncaught_exception() )
+            if( std::uncaught_exceptions() > 0 )
                 getResultCapture().sectionEndedEarly( endInfo );
             else
                 getResultCapture().sectionEnded( endInfo );

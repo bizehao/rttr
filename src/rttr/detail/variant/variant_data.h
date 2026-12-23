@@ -29,6 +29,7 @@
 #define RTTR_VARIANT_DATA_H_
 
 #include "rttr/detail/misc/misc_type_traits.h"
+#include <cstddef>
 #include <type_traits>
 
 namespace rttr
@@ -47,8 +48,10 @@ using variant_basic_types = type_list<bool,
 /*!
  * This is the data storage for the \ref variant class.
  */
-using variant_data = std::aligned_storage_t<max_sizeof_list<variant_basic_types>::value,
-                                          max_alignof_list<variant_basic_types>::value>;
+struct alignas(max_alignof_list<variant_basic_types>::value) variant_data
+{
+    std::byte storage[max_sizeof_list<variant_basic_types>::value];
+};
 
 /////////////////////////////////////////////////////////////////////////////////////////
 

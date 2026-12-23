@@ -25,6 +25,10 @@
 *                                                                                   *
 *************************************************************************************/
 
+#include "rttr/constructor.h"
+#include "rttr/destructor.h"
+#include "rttr/method.h"
+#include "rttr/property.h"
 #include "rttr/type.h"
 #include "rttr/detail/type/type_data.h"
 
@@ -32,6 +36,15 @@ namespace rttr
 {
 namespace detail
 {
+
+class_data::class_data(get_derived_info_func func, std::vector<type> nested_types)
+:   m_derived_info_func(func),
+    m_nested_types(std::move(nested_types)),
+    m_dtor(create_invalid_item<destructor>())
+{
+}
+
+class_data::~class_data() = default;
 
 /////////////////////////////////////////////////////////////////////////////////////////
 

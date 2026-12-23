@@ -69,11 +69,8 @@ class enumeration_wrapper_base;
 
 struct RTTR_LOCAL class_data
 {
-    class_data(get_derived_info_func func, std::vector<type> nested_types)
-    :   m_derived_info_func(func),
-        m_nested_types(nested_types),
-        m_dtor(create_invalid_item<destructor>())
-    {}
+    RTTR_API class_data(get_derived_info_func func, std::vector<type> nested_types);
+    RTTR_API ~class_data();
 
     get_derived_info_func       m_derived_info_func;
     std::vector<type>           m_base_types;

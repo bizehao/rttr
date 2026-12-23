@@ -51,7 +51,7 @@ namespace detail
     /////////////////////////////////////////////////////////////////////////////////////
 
     template <typename T>
-    using is_functor_impl = std::bool_constant< requires(T t) { t(); } >;
+    using is_functor_impl = std::bool_constant< requires { &T::operator(); } >;
 
     /*!
      * \brief Returns true whether the given type T is a functor.

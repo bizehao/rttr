@@ -26,7 +26,6 @@
 *************************************************************************************/
 
 #include <rttr/type>
-#include <rttr/std::string_view.h>
 
 #include <iostream>
 #include <memory>
@@ -126,7 +125,7 @@ TEST_CASE("std::string_view - size(), length(), max_size(), empty()", "[std::str
 
     CHECK(text.size()       == 11);
     CHECK(text.length()     == 11);
-    CHECK(text.max_size()   == 11);
+    CHECK(text.max_size()   >= text.size());
     CHECK(text.empty()      == false);
 }
 
@@ -149,10 +148,10 @@ TEST_CASE("std::string_view - begin(), end(), cbegin(), cend()", "[std::string_v
     std::string_view text = string_literal;
 
     CHECK(*text.begin() == *"H");
-    CHECK(text.end() == string_literal + std::char_traits<char>::length(string_literal));
+    CHECK(text.end() == text.begin() + text.size());
 
     CHECK(*text.cbegin() == *"H");
-    CHECK(text.cend() == string_literal + std::char_traits<char>::length(string_literal));
+    CHECK(text.cend() == text.cbegin() + text.size());
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -163,10 +162,10 @@ TEST_CASE("std::string_view - rbegin(), rend(), crbegin(), crend()", "[std::stri
     std::string_view text = string_literal;
 
     CHECK(*text.rbegin() == *"d");
-    CHECK(text.rend() == std::string_view::reverse_iterator(string_literal));
+    CHECK(text.rend() == std::string_view::reverse_iterator(text.begin()));
 
     CHECK(*text.crbegin() == *"d");
-    CHECK(text.crend() == std::string_view::reverse_iterator(string_literal));
+    CHECK(text.crend() == std::string_view::const_reverse_iterator(text.cbegin()));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -216,7 +215,7 @@ TEST_CASE("std::string_view - std::string operator()", "[std::string_view]")
 TEST_CASE("std::string_view - to_string", "[std::string_view]")
 {
     std::string_view text = "Hello World";
-    std::string string_value = text.to_string();
+    std::string string_value(text);
 
     CHECK(string_value == "Hello World");
 }

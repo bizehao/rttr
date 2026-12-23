@@ -36,6 +36,7 @@
 
 #include <utility>
 #include <type_traits>
+#include <string>
 #include <string_view>
 
 namespace rttr
@@ -54,8 +55,9 @@ class enumeration_wrapper : public enumeration_wrapper_base, public metadata_han
             int index = 0;
             for (const auto& item : data)
             {
-                 m_enum_names[index]    = item.get_name();
-                 m_enum_values[index]   = item.get_value();
+                 m_enum_name_storage[index] = item.get_name();
+                 m_enum_names[index] = m_enum_name_storage[index];
+                 m_enum_values[index] = item.get_value();
                  m_enum_variant_values[index] = item.get_value();
                  ++index;
             }
@@ -113,9 +115,10 @@ class enumeration_wrapper : public enumeration_wrapper_base, public metadata_han
         variant get_metadata(const variant& key) const { return metadata_handler<Metadata_Count>::get_metadata(key); }
 
     private:
-        std::array< std::string_view, N >    m_enum_names;
-        std::array< Enum_Type, N >      m_enum_values;
-        std::array< variant, N >        m_enum_variant_values;
+        std::array<std::string, N>           m_enum_name_storage;
+        std::array<std::string_view, N>      m_enum_names;
+        std::array<Enum_Type, N>             m_enum_values;
+        std::array<variant, N>               m_enum_variant_values;
 };
 
 /////////////////////////////////////////////////////////////////////////////////////////

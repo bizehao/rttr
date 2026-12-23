@@ -28,6 +28,8 @@
 #ifndef RTTR_PROPERTY_WRAPPER_MEMBER_OBJECT_H_
 #define RTTR_PROPERTY_WRAPPER_MEMBER_OBJECT_H_
 
+#include <type_traits>
+
 /////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////
 // pointer to member - read write
@@ -62,19 +64,22 @@ class property_wrapper<member_object_ptr, Declaring_Typ, A(C::*), void, Acc_Leve
                 return property_accessor<A>::set_value((ptr->*m_acc), arg.get_value<A>());
             else if (ptr && arg.get_type().has_type_converter(rttr::type::get<A>()))
             {
-                variant v = arg.get_value<variant>();
-                if (v)
+                if constexpr (std::is_array_v<A>)
                 {
-                    bool r;
-                    A rv = v.convert<A>(&r);
-                    if (r)
-                        return property_accessor<A>::set_value((ptr->*m_acc), rv);
-                    else
-                        return false;
+                    return false;
                 }
                 else
+                {
+                    variant v = arg.get_value<variant>();
+                    if (v)
+                    {
+                        bool r;
+                        A rv = v.convert<A>(&r);
+                        if (r)
+                            return property_accessor<A>::set_value((ptr->*m_acc), rv);
+                    }
                     return false;
-                
+                }
             }
             else
                 return false;

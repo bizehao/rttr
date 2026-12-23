@@ -135,7 +135,7 @@ namespace detail
     template<typename T>
     concept has_get_type_func_impl = requires()
     {
-        { &raw_type_t<T>::get_type } -> std::same_as<rttr::type(T::*)() const>;
+        { &raw_type_t<T>::get_type } -> std::same_as<rttr::type(raw_type_t<T>::*)() const>;
     };
 
     /*!
@@ -353,10 +353,16 @@ namespace detail
 
     /////////////////////////////////////////////////////////////////////////////////////
 
-    template <typename T>
+    template <typename T, bool HasMappedType = requires { typename T::mapped_type; }>
     struct associative_container_value_t
     {
-        using type = std::conditional_t < requires { typename T::mapped_type; }, typename T::mapped_type, std::nullptr_t > ;//decltype(check<T>(nullptr));
+        using type = std::nullptr_t;
+    };
+
+    template <typename T>
+    struct associative_container_value_t<T, true>
+    {
+        using type = typename T::mapped_type;
     };
 
     /////////////////////////////////////////////////////////////////////////////////////

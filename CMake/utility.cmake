@@ -535,10 +535,17 @@ function(get_latest_supported_cxx CXX_STANDARD)
     if(${CMAKE_VERSION} VERSION_LESS "3.8.0") 
         set(CMAKE_CXX_STANDARD 14)
     else()
-        set(CMAKE_CXX_STANDARD 17)
-    endif()    
+        set(CMAKE_CXX_STANDARD 23)
+    endif()
 
     include(CheckCXXSourceCompiles)
+    check_cxx_source_compiles("
+                              #include <utility>
+                              enum class test_enum { value };
+                              static_assert(std::to_underlying(test_enum::value) == 0);
+                              int main() { return 0; }
+                              "
+                              HAS_CXX23_TO_UNDERLYING)
 
     check_cxx_source_compiles("
                               #include <type_traits>
@@ -595,15 +602,10 @@ function(get_latest_supported_cxx CXX_STANDARD)
                                "
                                HAS_PARTIAL_SPECIALIZATION_FOR_ARRAYS)
 
-    if (HAS_NO_EXCEPT_TYPE_SIGNATURE_SUPPORT AND HAS_STL_NO_EXCEPT_TYPE_SIGNATURE_SUPPORT AND
-        HAS_PARTIAL_SPECIALIZATION_FOR_ARRAYS)
-        set(MAX_CXX_STD 17)
+    if (HAS_CXX23_TO_UNDERLYING)
+        set(MAX_CXX_STD 23)
     else()
-        if (HAS_CXX_CONSTEXPR)
-            set(MAX_CXX_STD 14)
-        else()
-            set(MAX_CXX_STD 11)
-        endif()
+        set(MAX_CXX_STD 20)
     endif()
     
     set(${CXX_STANDARD} ${MAX_CXX_STD} PARENT_SCOPE)

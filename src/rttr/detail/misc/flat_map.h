@@ -113,15 +113,14 @@ class flat_map
             if (find(key) != end())
                 return;
 
-            m_key_list.push_back(key_data_type{std::move(key), has_type()(key)});
-            std::stable_sort(m_key_list.begin(), m_key_list.end(), typename key_data_type::order());
+            const auto hash_value = has_type()(key);
+            const auto key_position = std::ranges::upper_bound(m_key_list, hash_value,
+                                                               std::ranges::less{},
+                                                               &key_data_type::m_hash_value);
+            const auto index = std::distance(m_key_list.begin(), key_position);
 
-            auto found_key = find_key_const(key);
-            if (found_key != m_key_list.cend())
-            {
-                const auto index = std::distance(m_key_list.cbegin(), found_key);
-                m_value_list.insert(m_value_list.begin() + index, std::move(value));
-            }
+            m_key_list.insert(key_position, key_data_type{std::move(key), hash_value});
+            m_value_list.insert(m_value_list.begin() + index, std::move(value));
         }
 
         template<typename T>

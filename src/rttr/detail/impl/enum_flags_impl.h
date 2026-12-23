@@ -28,11 +28,23 @@
 #ifndef RTTR_ENUM_FLAGS_IMPL_H_
 #define RTTR_ENUM_FLAGS_IMPL_H_
 
+#include <type_traits>
+#include <utility>
 
 namespace rttr
 {
 namespace detail
 {
+template<typename Enum>
+RTTR_CONSTEXPR RTTR_INLINE auto enum_to_underlying(Enum value) RTTR_NOEXCEPT
+{
+#if defined(__cpp_lib_to_underlying)
+    return std::to_underlying(value);
+#else
+    return static_cast<std::underlying_type_t<Enum>>(value);
+#endif
+}
+
 /*!
  * The \ref enum_flag class is a wrapper around integer value.
  *
@@ -61,7 +73,7 @@ RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum>::enum_flags(zero) RTTR_NOEXCEPT
 
 template<typename Enum>
 RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum>::enum_flags(Enum enum_value) RTTR_NOEXCEPT
-:   m_value(static_cast<enum_type>(enum_value))
+:   m_value(detail::enum_to_underlying(enum_value))
 {
 
 }
@@ -98,7 +110,7 @@ RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator&=(
 template<typename Enum>
 RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator&=(Enum mask) RTTR_NOEXCEPT
 {
-    m_value &= static_cast<enum_type>(mask);
+    m_value &= detail::enum_to_underlying(mask);
     return *this;
 }
 
@@ -116,7 +128,7 @@ RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator|=(
 template<typename Enum>
 RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator|=(Enum f) RTTR_NOEXCEPT
 {
-    m_value |= static_cast<enum_type>(f);
+    m_value |= detail::enum_to_underlying(f);
     return *this;
 }
 
@@ -134,7 +146,7 @@ RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator^=(
 template<typename Enum>
 RTTR_CXX14_CONSTEXPR RTTR_INLINE enum_flags<Enum>& enum_flags<Enum>::operator^=(Enum f) RTTR_NOEXCEPT
 {
-    m_value ^= static_cast<enum_type>(f);
+    m_value ^= detail::enum_to_underlying(f);
     return *this;
 }
 
@@ -151,7 +163,7 @@ RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum>::operator enum_type() const RTTR_NOE
 template<typename Enum>
 RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum> enum_flags<Enum>::operator|(Enum f) const RTTR_NOEXCEPT
 {
-    return enum_flags(m_value | static_cast<enum_type>(f));
+    return enum_flags(m_value | detail::enum_to_underlying(f));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -167,7 +179,7 @@ RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum> enum_flags<Enum>::operator|(enum_fla
 template<typename Enum>
 RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum> enum_flags<Enum>::operator^(Enum f) const RTTR_NOEXCEPT
 {
-    return enum_flags(m_value ^ static_cast<enum_type>(f));
+    return enum_flags(m_value ^ detail::enum_to_underlying(f));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -183,7 +195,7 @@ RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum> enum_flags<Enum>::operator^(enum_fla
 template<typename Enum>
 RTTR_CONSTEXPR RTTR_INLINE enum_flags<Enum> enum_flags<Enum>::operator&(Enum f) const RTTR_NOEXCEPT
 {
-    return enum_flags(m_value & static_cast<enum_type>(f));
+    return enum_flags(m_value & detail::enum_to_underlying(f));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -223,8 +235,9 @@ RTTR_CONSTEXPR RTTR_INLINE bool enum_flags<Enum>::operator!() const RTTR_NOEXCEP
 template<typename Enum>
 RTTR_CONSTEXPR RTTR_INLINE bool enum_flags<Enum>::test_flag(Enum flag) const RTTR_NOEXCEPT
 {
-    return ((m_value & static_cast<enum_type>(flag)) == static_cast<enum_type>(flag) &&
-            (static_cast<enum_type>(flag) != 0 || m_value == static_cast<enum_type>(flag)) );
+    const auto value = detail::enum_to_underlying(flag);
+    return ((m_value & value) == value &&
+            (value != 0 || m_value == value));
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////
